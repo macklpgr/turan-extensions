@@ -1,0 +1,924 @@
+\documentclass[11pt,a4paper]{article}
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\usepackage[margin=29mm,top=27mm,bottom=28mm,headheight=15pt,headsep=6mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[sc]{mathpazo}
+\usepackage{amsmath,amssymb,amsthm,microtype,booktabs,fancyhdr,xcolor}
+\usepackage[unicode=true,colorlinks=true,bookmarksopen=true]{hyperref}
+\definecolor{charcoal}{HTML}{242424}
+\definecolor{slate}{HTML}{494949}
+\hypersetup{pdftitle={Extending the cyclic construction in Turán's tetrahedron problem},
+ pdfauthor={Mack Grenfell (contributor)},
+ pdfsubject={Finite extensions of a balanced 3-graph. AI-assisted research and writing. Partial Lean arithmetic checks.},
+ linkcolor=charcoal,citecolor=charcoal,urlcolor=charcoal}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\color{slate}\small\itshape Extending the cyclic construction}
+\fancyhead[R]{\color{slate}\small\thepage}
+\fancypagestyle{first}{\fancyhf{}\fancyfoot[C]{\small\thepage}}
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-15pt plus -3pt minus -2pt}{6pt}{\large\bfseries\color{charcoal}}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-11pt plus -2pt minus -1pt}{4pt}{\normalsize\bfseries\color{charcoal}}}
+\makeatother
+\newtheoremstyle{paper}{7pt}{7pt}{\itshape}{}{\color{charcoal}\bfseries}{.}{.5em}{}
+\theoremstyle{paper}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\head}[1]{\par\smallskip\noindent{\bfseries\color{charcoal}#1}\enspace}
+\newcommand{\K}{K^{(3)}_4}
+\newcommand{\bin}[1]{\binom{#1}{2}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\defi}{\Delta}
+\newcommand{\zz}{\mathbb Z}
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{1.5em}
+\widowpenalty=9000\clubpenalty=9000\raggedbottom
+\linespread{1.045}
+\begin{document}
+\thispagestyle{first}
+\begingroup\setlength{\parindent}{0pt}
+{\fontsize{23.5}{27}\selectfont\bfseries Extending the cyclic construction\\in Turán's tetrahedron problem\par}
+\vspace{8pt}
+{\large Mack Grenfell\enspace{\small\itshape (contributor)}\hfill{\normalsize 22 December 2026}\par}
+\vspace{12pt}
+{\small\textbf{Abstract.}
+Fix the balanced cyclic triple system on $3m$ vertices inside a tetrahedron-free
+$3$-graph. We determine the maximum number of edges after adding one, two
+or three vertices, for every $m\ge1$. It equals the count obtained by enlarging
+distinct parts. We classify all maximum one-vertex links. For two vertices,
+raising their codegree from $2m$ to $2m+k$ costs exactly $\bin{k+1}$ edges
+in their links to the original vertices. This quadratic cost gives the
+three-vertex bound by integer rounding. We describe all maximisers containing
+the triple of new vertices and give a recursive criterion for the other case.
+On the original vertex set we also bound the possible gain after deleting
+$b$ cyclic edges by $800b^{4/3}/m$.\par}
+\endgroup
+
+\section{The extension problem}\label{sec:main}
+A tetrahedron is the $3$-graph $\K$ of all four triples on four vertices.
+Let $V=V_0\sqcup V_1\sqcup V_2$, with $|V_i|=m\ge1$ and indices modulo
+three. Write $T=T_m$ for Turán's cyclic construction~\cite{Turan}.
+Its edges are the transversals and the triples with two vertices in $V_i$
+and one in $V_{i+1}$. The two counts we need are
+\[
+ e(T)=m^3+3m\bin m=\frac{5m^3-3m^2}{2},
+ \qquad M=M_m=\frac{5m^2-m}{2}.
+\]
+An extension is a tetrahedron-free $3$-graph $H$ on $V$ and $r$ further
+vertices with $T\subseteq H[V]$. We keep the old vertices and their
+cyclic classes fixed throughout.
+
+\begin{theorem}\label{main}
+For $1\le r\le3$ the largest possible value of $e(H)-e(T)$ is
+\[
+ \begin{array}{@{}l@{\qquad}c@{\qquad}c@{\qquad}c@{}}
+ r&1&2&3\\ \hline
+ \text{increment}&M&2M+2m&3M+6m+1
+ \end{array}
+\]
+All three values are attained by putting one new vertex in each of $r$
+distinct classes and applying the same cyclic rule.
+\end{theorem}
+
+The hypothesis fixes every old triple. Indeed, a four-set with three
+vertices in one class misses their triple. In types $2+2$ and $2+1+1$ one
+can take a repeated class together with a vertex in its preceding class
+to find a nonedge. Thus the cyclic rule works for arbitrary part sizes.
+Conversely, adding an old triple inside one class completes a tetrahedron
+with any vertex in the next class. Adding a missing two-class triple does
+the same with any vertex in the third class. Hence $H[V]=T$.
+
+For example, $T_2$ has 14 edges. The three maxima above give totals
+of 23, 36 and 54. At the middle order the pair of new vertices can have
+codegree four or five at equality. In the second case exactly one of the
+two links on the old vertices falls short of its individual maximum,
+by one edge. The proof quantifies this tradeoff for every codegree.
+
+\vfill
+\noindent\begin{minipage}{\linewidth}\footnotesize
+\rule{32mm}{.4pt}\par\smallskip
+\textbf{AI disclosure.}
+Claude Opus 5.6 contributed mathematical arguments. OpenAI Codex developed,
+checked and wrote this manuscript. Lean checks selected arithmetic only.
+No human verification, peer review or priority is claimed. See Section~\ref{record}.
+\end{minipage}
+\newpage
+
+\section{Links and the scope of the results}\label{setup}
+For a new vertex $x$ let $L_x$ be the ordinary graph on $V$ whose edges
+are the pairs $uv$ with $xuv\in H$. For two new vertices put
+$S_{xy}=\{u\in V:xyu\in H\}$. We call a graph on $V$ \emph{admissible}
+if no edge of $T$ spans a triangle in it. With at most three new vertices,
+the extension conditions are precisely
+\begin{align}
+ &L_x\ \text{is admissible for each }x,\label{adm}\\
+ &S_{xy}\ \text{is independent in }L_x\cap L_y\ \text{for each }xy,\label{ind}\\
+ &S_{xy}\cap S_{xz}\cap S_{yz}=\varnothing\quad\text{if }xyz\in H.\label{common}
+\end{align}
+These correspond to tetrahedra with one, two and three new vertices.
+In particular the pair constraint is a vertex cover condition on the
+complement $V\setminus S_{xy}$.
+
+Put $d_x=M-e(L_x)$ and $s_{xy}=|S_{xy}|-2m$. Sections~\ref{links}
+and~\ref{pair} prove the sharp inequalities
+\begin{equation}\label{cost}
+ d_x\ge0,\qquad
+ d_x+d_y\ge\bin{k+1},\qquad k=\max(0,s_{xy}).
+\end{equation}
+One missing link edge can pay for two increases in codegree.
+Section~\ref{three} explains the role of the triple $xyz$ in this accounting.
+
+\head{Comparison with other formulations.}
+Taking complements turns the problem into covering each four-set by
+a triple. In that convention $T$ becomes a cover of limiting density
+$4/9$. The constructions of Brown and Kostochka~\cite{Brown,Kostochka}
+illustrate nonuniqueness at the cyclic count. Our counts of equality links distinguish labelled choices over
+a specified copy of $T$. They do not count isomorphism classes of covers.
+
+There is a concrete overlap with the orientation method of
+Fon-der-Flaass~\cite{FDF,RazF}. In the tetrahedron-free convention one
+retains triples with no isolated vertex and no vertex sending two arcs
+within the triple. Orient the old pairs from $V_i$ to $V_{i+1}$, leaving
+pairs within a part unoriented. Section~\ref{links} identifies the links
+obtained by placing one vertex in a part and varying the incident arcs.
+The upper bound allows \emph{every} admissible graph as a link, including
+one exceptional type outside that representation. Appendix~\ref{orient}
+treats the orientation family separately.
+
+A different restriction, studied by Razborov and Pikhurko~\cite{Raz,Pik},
+also excludes four-sets spanning exactly one edge in the tetrahedron-free
+convention. We impose no such induced condition. For example, a new isolated
+vertex together with any old edge spans just one edge. The finite identity
+in Appendix~\ref{variance} records where this statistic enters.
+No general density bound follows from Theorem~\ref{main}. Neither the
+existence of a large cyclic core in an arbitrary extremal graph nor
+the conjectured density $5/9$ is established here.
+
+\section{One vertex and all maximum links}\label{links}
+For disjoint sets $A,B$, write $AB$ for the set of all pairs between
+them and $[A]$ for the pairs inside $A$. Use $A,B,C$ in cyclic order
+starting at $V_i$. Given $Y\subseteq B$, $Z\subseteq C$, put $W=C\setminus Z$
+and define
+\begin{equation}\label{family}
+ F_i(Y,Z)=AB\ \cup\ AW\ \cup\ YZ\ \cup\
+ ([B]\setminus[Y])\ \cup\ ([C]\setminus[W]).
+\end{equation}
+In the orientation description above, place $x$ in $A$ and direct its
+outgoing arcs to $Y\cup W$, with the other cross arcs directed towards
+$x$. Reading the triples through $x$ gives exactly~\eqref{family}.
+
+\begin{theorem}\label{link}
+Every admissible graph $L$ has at most $M$ edges. Equality holds precisely
+for the graphs $F_i(Y,Z)$ with $|Y|-|Z|\in\{0,1\}$, together, when $m=2$,
+with the copies of $K_{3,3}$ splitting each old class between the two sides.
+\end{theorem}
+
+Indeed $A,Y,W$ are independent, and no vertex in $C$ sees both $A$ and $B$.
+This checks admissibility in~\eqref{family}. With $p=|Y|$, $q=|Z|$ the count is
+\begin{equation}\label{fcount}
+ m^2+m(m-q)+pq+2\bin m-\bin p-\bin{m-q}
+ = M-\frac{(p-q)(p-q-1)}2 .
+\end{equation}
+Both consecutive integers at the minimum matter, even for large $m$.
+The split graph has nine edges and no triangle. Since no old class
+is independent in it, it cannot be represented by~\eqref{family}.
+
+\subsection{Reduction to weighted groups}
+Choose a maximum admissible $L$. Nonadjacent vertices of the same class
+have equal degree. Otherwise, replacing the lower-degree vertex by a
+nonadjacent copy of the other gains edges, and every new forbidden
+triangle would give an old one. If $ab,bc$ are nonedges within a class
+and $ac$ is an edge, replacing $a,c$ together by two copies of $b$ gains
+one edge, since the degree sum counted $ac$ twice. Thus nonadjacency,
+including equality, partitions each class into independent \emph{groups}.
+Distinct groups within a class are completely joined.
+
+Choose a representative of each group. Replace the other vertices of
+each group by copies of its representative, one group at a time.
+The count is preserved, as are the groups and any earlier twin relations.
+The adjacency of two groups is now that of their representatives.
+We first analyse this graph, postponing the removal of the copying step.
+
+A group $K$ can be joined to at most one group in the preceding class,
+since two vertices in distinct such groups are adjacent. Write $K\to f(K)$
+for that neighbour, using a null symbol of weight zero if absent.
+The arrows have no directed triangle. Put $P=\sum_K |K||f(K)|$.
+Counting the pairs within classes gives
+\begin{equation}\label{delta}
+ \defi=2(M-e(L))=2m^2-m-2P+\sum_K |K|^2 .
+\end{equation}
+Whenever we retain squares of only some named groups, we use the total
+weight of the remaining groups as a lower bound for their squares.
+Equality then requires every remaining group to be a singleton.
+
+\subsection{Three ways a largest group can miss its target}
+Choose largest groups $A,B,C$ in cyclic order, now using these letters
+for groups, with weights $a,b,c$. At least one of the three arrows to
+the preceding chosen group fails. We may rotate to any failure, written
+$A\not\to C$. Put $t=m-a$ and $J(h)=h(h-1)$, nonnegative on the integers.
+
+\head{Case 1. The arrow from $A$ is absent.}
+Here $P\le tc+ma+mb$. Keeping the three squares in~\eqref{delta} gives
+\[
+ \defi\ge J(b-m)+J(a+c-m)\ge0 .
+\]
+Equality requires $b=m$ and $a+c\in\{m,m+1\}$. All groups in the third
+class point to $B$, which points to a group $A^*$ of weight $a$.
+Every group in the first class other than $A$ points to a group of weight
+$c$. If $A^*$ pointed anywhere, there would be a directed triangle, so
+$A^*=A$. The target of the remaining first-class vertices is a common
+group $Y$ of weight $c$. It is unique if $c>1$, and otherwise $t\le1$.
+If $t=0$ choose any such $Y$. This is~\eqref{family} centred on the
+second class, with $Z$ the first class minus $A$.
+
+\head{Case 2. We have $A\to C'\ne C$ and $C'\not\to B$.}
+Set $z=|C'|$, $w=|f(C')|$, $r=\max(0,a-t)$. Thus
+$1\le z\le c$, $z+c\le m$ and $b+w\le m$. If $w>0$, the target of
+$C'$ cannot point to $A$. Its own target has weight at most $\min(a,t)$.
+Consequently
+\[
+ P\le az+tc+ma-wr+(m-z)b+zw.
+\]
+Keeping the squares for $a,b,c,z,w$ yields
+\begin{align}
+ \defi\ge{}&(b-m+z)^2+(w-z)^2+2wr \notag\\
+            &+J(c-t)+z(2t-z-1)+(m-b-w).\label{second}
+\end{align}
+If $z\le t$, each term is nonnegative. Equality forces $z=2t-1\le t$,
+so $t=z=w=1$. Then $r=0$ and $m\ge2z$ force $m=2$, $a=b=c=1$.
+
+For $z>t$ use the identity
+\[
+ J(c-t)+z(2t-z-1)=t(t+1)-2z+(c-z)(c+z-2t-1).
+\]
+The last product is at least $c-z$. If $w\ge1$, then $2wr\ge4(z-t)$,
+giving $\defi\ge t(t-1)+2(z-t)>0$. If $w=0$, write $s=m-b$.
+Now
+\[
+ \defi\ge t(t+1)+(z-1)^2+(c-z)+\big((s-z)^2+s-1\big).
+\]
+The bracket is nonnegative since $s\ge0$, $z\ge1$. Equality requires
+$t=0$, $c=z=1$ and $s\in\{0,1\}$. All second-class groups point to $A$,
+which points to $C'$. The latter has no target. The other third-class
+vertices are singletons pointing to a common group $Y$ of weight $b$.
+Indeed if $b=1$ then $m=2$ and only one vertex needs a target.
+This is~\eqref{family} centred on the first class, with $Z$ the third
+class minus $C'$.
+
+\head{Case 3. No failure admits either preceding case.}
+Then $A\to C'\to B$ forces $B\not\to A$. Applying the case hypothesis
+at $B$ and then at $C$ gives
+\[
+ A\to C'\to B\to A'\to C\to B'\to A,
+ \qquad A'\ne A,\quad B'\ne B,\quad C'\ne C.
+\]
+Put $u=|A'|$, $v=|B'|$, $z=|C'|$. Thus $1\le u\le\min(a,t)$,
+$1\le v\le\min(b,m-b)$, $1\le z\le\min(c,m-c)$. We have
+\[
+ P\le az+tc+bu+(m-b)a+mb-c(b-v).
+\]
+Keeping the squares for $a,u,b,c,z$ (so $v$ is in the remaining mass) gives
+\begin{align}
+ \defi\ge{}&2t(a-u)+(a-z)^2+(t-c)^2+(b-t-u)^2\notag\\
+ &+2c(b-v)+(m-b)+(m-c-z)-(a+u).\label{third}
+\end{align}
+If $d=a-u\ge1$, then
+\[
+ 2td-(a+u)=2(t-u)d+(2u-1)(d-1)-1.
+\]
+Since $v\ge1$, the term $m-b$ covers the unit. For equality we would need $t=u$ and
+$a=z$, impossible since then $a>m/2\ge z$.
+If $a=u$, then $2a\le m$ and the last square is $(m-b)^2$.
+For $2b\le m$, the bound is at least $(m-b)^2-b$, zero only if $b=1$,
+$m=2$. For $2b>m$ we have $v<b$, so $2c(b-v)\ge c+z$ and the bound
+is at least $(m-b)+(m-2a)>0$.
+
+The outstanding possibility in Cases 2 and 3 has $m=2$ and six singleton
+groups. Equation~\eqref{delta} forces all six arrows to exist.
+On each class $f^3$ has no fixed point and hence swaps its two vertices.
+The arrows form a six-cycle. The three within-class edges join opposite
+vertices of that cycle, giving precisely the split $K_{3,3}$.
+
+\subsection{Recovering the original graph}
+It remains to show that copying did not conceal other maxima.
+All choices of representatives give graphs on the list with the same
+groups. We show that two such graphs agreeing away from a group $K$
+of size at least two agree everywhere. Then changing one representative
+at a time has no effect. Since any two vertices in different groups can
+be chosen simultaneously, this recovers the original graph.
+
+Here $m\ge2$ and the split exception is impossible. Call an old class
+\emph{full} if it is a single group. In the notation of~\eqref{family},
+$A$ is full, $B$ is full exactly if $p=m$, and $C$ exactly if $q=0$.
+There are at most two full classes. With just one, the centre $A$ is
+fixed, and $1\le q\le p\le m-1$. If $K=A$, the nonempty rectangle $YZ$
+determines $Y,Z$. If $K=Y$, the groups determine $Y$ and the edges
+$AW$ determine $W$. If $K=W$, the groups determine $W$ and the edges
+from $Z$ to $B$ determine $Y$. There are no other possibilities.
+
+With two full classes, label them $A,B$ in cyclic order.
+Inspection of~\eqref{family} gives a complete $AB$, a clique on $C$,
+and complementary neighbourhoods in $C$ for $A$ and $B$, the former of
+size at most one. The full class other than $K$ determines both.
+This proves Theorem~\ref{link}.\hfill$\square$
+
+\head{Counting with labels.}
+We can require $q\ge1$, since $q=0$ merely duplicates the link obtained
+by enlarging the preceding part. The resulting representations are unique.
+For $m\ge2$ this follows from the preceding description (with two full
+classes the normalised centre is the earlier one), and for $m=1$ they are
+the three paths on three vertices. Vandermonde's identity now gives
+\begin{equation}\label{number}
+ 3\left[\binom{2m+1}{m}-m-1\right]+4\cdot\ind_{\{m=2\}} .
+\end{equation}
+Indeed summing $\binom mp\binom mq$ over $p=q,q+1$ gives
+$\binom{2m+1}m$ before dropping the $m+1$ choices with $q=0$.
+The split bipartitions contribute $2^3/2=4$.
+
+
+\section{Two vertices at prescribed codegree}\label{pair}
+Fix $x,y$ and abbreviate $S=S_{xy}$, $R=V\setminus S$.
+We use the multiplicity $\mu(uv)$ of a pair in $L_x,L_y$, calling it
+\emph{null}, \emph{single} or \emph{double} according as this is $0,1$ or $2$.
+Inside $S$ no pair is double. In a triple of $T$ two double pairs force
+the third to be null, by~\eqref{adm}.
+
+\begin{theorem}\label{two}
+For $0\le j\le3m$, the maximum increment with $|S|=j$ is
+\[
+ 2M+j-\bin{k+1},\qquad k=\max(0,j-2m).
+\]
+In particular the unrestricted maximum occurs just at $j=2m,2m+1$.
+\end{theorem}
+
+\begin{lemma}\label{delete}
+If $|S|=2m+k$ with $k\ge1$, some transversal in $S$ meets at most
+$10m-k-6$ link edges counted with multiplicity.
+\end{lemma}
+
+\begin{proof}
+Write $S_i=S\cap V_i$, $R_i=R\cap V_i$ and $\rho_i=|R_i|$. Thus
+$\sum_i\rho_i=m-k$ and $|S_i|=k+\rho_{i-1}+\rho_{i+1}$.
+For $u\in S_i$, let $p(u)$ count its double pairs to $R_{i+1}$,
+and $z(u)$ its null pairs in $S_i$. For $r\in R_{i+1}$ the set
+$D_r$ of its double neighbours in $S_i$ is pairwise null. Hence
+\[
+ \sum_{u\in S_i}\frac{p(u)}{1+z(u)}
+ =\sum_{r\in R_{i+1}}\sum_{u\in D_r}\frac1{1+z(u)}
+ \le\rho_{i+1}.
+\]
+Each vertex with $p(u)>z(u)$ contributes at least one. In particular
+\[
+ G_i=\{u\in S_i:p(u)\le z(u)\}
+ \quad\text{satisfies}\quad |G_i|\ge k+\rho_{i-1}.
+\]
+
+Independently choose $a_i$ uniformly from $G_i$. Let $N_i$ count null
+pairs from $a_i$ to $S_{i+1}$ and let $Q_i$ count $r\in R_i$ double
+to both $a_i,a_{i+1}$. For $Q_i>0$ the pair $a_i a_{i+1}$ must be null,
+by the triple $ra_i a_{i+1}$. Thus
+\begin{equation}\label{mean}
+ {\mathbb E}(Q_i\mid a_i)\le
+ \frac{\rho_i N_i}{|G_{i+1}|}\le\frac{\rho_i N_i}{k+\rho_i}\le N_i .
+\end{equation}
+
+Let $\tau=\{a_0,a_1,a_2\}$. For each $r\in R_i$ the pair to $a_{i-1}$
+costs at most one plus its double indicator. The two pairs to $a_i,a_{i+1}$
+cost at most three plus the indicator that both are double.
+Thus the multiplicity from $\tau$ to $R$ is at most
+$4(m-k)+\sum_i(p(a_i)+Q_i)$. Inside $S$, precisely $3|S|-6$ pairs
+meet $\tau$, each costing at most one. The null pairs counted by
+$z(a_i)$ and $N_i$ are distinct, since they occupy six different
+class types. Adding the two bounds gives at most
+\[
+ 4(m-k)+3(2m+k)-6
+ +\sum_i\big(p(a_i)-z(a_i)+Q_i-N_i\big).
+\]
+The sum has nonpositive expectation. This proves the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{two}]
+Theorem~\ref{link} suffices up to $j=2m$. For $j=2m+k$ induct on $k$,
+allowing the empty core as order zero. Deleting the transversal in
+Lemma~\ref{delete} leaves order $m-1$ with $|S|-3=2(m-1)+(k-1)$.
+The difference between successive proposed bounds for the \emph{link sum} is
+\[
+ \left(2M_m-\bin{k+1}\right)-
+ \left(2M_{m-1}-\bin k\right)=10m-k-6.
+\]
+The lemma therefore proves~\eqref{cost}.
+
+For sharpness take $A,B,C$ in cyclic order starting at $V_0$, and
+$U\subseteq B$ of size $k$. Use
+\[
+ L_x=F_0(B\setminus U,C),\qquad L_y=F_1(C,A),\qquad S=A\cup C\cup U .
+\]
+Their intersection is $(B\setminus U)C$, so~\eqref{ind} holds.
+By~\eqref{fcount} the deficits are $\bin{k+1}$ and zero.
+For $j<2m$ shrink $S$ in the example with $k=0$.
+Finally the increment at $2m+k$ equals $2M+2m-\bin k$.
+\end{proof}
+
+\subsection{An equality criterion by deletion}\label{recurse}
+Call a pair \emph{tight} if equality holds in~\eqref{cost} for its link
+sum. At $|S|=2m$ the starting configurations are two maximum links and
+a cover $R$ of their intersection of size $m$. At order zero there is
+just the empty configuration. The following rule generates all tight
+pairs of positive excess by adding a transversal to a tight pair of excess
+one less, keeping $R$ fixed. Throughout the rule require~\eqref{adm}
+and~\eqref{ind}.
+
+\begin{proposition}\label{rule}
+For $k\ge1$, tightness is equivalent to the existence of a transversal
+$\tau=\{a_0,a_1,a_2\}$, $a_i\in S_i$, whose deletion gives a tight pair and
+which satisfies the following conditions.
+\begin{enumerate}
+\item For each $i$, $p(a_i)=z(a_i)$ and every pair from $a_i$ to
+$S\setminus S_i$ is single.
+\item For each $r\in R_i$ we have $\mu(ra_{i-1})\ge1$ and
+$\mu(ra_i)+\mu(ra_{i+1})=3$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+If the pair is tight, every choice from the product of the $G_i$
+loses at least $10m-k-6$ by the bound on what remains. The expected
+loss is at most this number, so every choice loses exactly this much
+and leaves a tight pair. By~\eqref{mean} the expected loss is at most
+\[
+  10m-k-6-\sum_i\left(
+  \mathbb E[z(a_i)-p(a_i)]+\frac{k}{k+\rho_i}\mathbb E[N_i]\right).
+\]
+Each subtracted term is nonnegative and $k>0$. Thus for every choice
+$p(a_i)=z(a_i)$ and $N_i=Q_i=0$ for all $i$. Every null pair inside
+$S$ meeting $\tau$ must be counted by some $z(a_i)$, and the bounds
+at each $r\in R$ must be exact. This gives the two conditions. Conversely they give loss
+exactly $10m-k-6$, so tightness of the remaining pair implies
+tightness of the original pair.
+\end{proof}
+
+\head{The transversal matters.}
+One cannot require every cross-class pair to occur in at least one link.
+For $m=3$ take $A=\{0,1,2\}$, $B=\{3,4,5\}$, $C=\{6,7,8\}$
+in cyclic order starting at $V_0$. With $R=\{0,3\}$ take
+\[
+ L_x=F_1(\{6\},\{0\}),\qquad
+ L_y=[A]\cup[B]\cup AC\cup\{0\}\{4,5\}\cup\{3\}C.
+\]
+In $L_y$ the two ends of any $AB$ edge lack a common neighbour in $C$,
+and the preceding-class neighbourhoods are independent. The links have $21$ and $20$ edges. All double pairs
+meet $R$, yet $\{0,3\}$ is null.
+
+\subsection{Covers of two maximum links}\label{covers}
+The next description makes the starting step of Proposition~\ref{rule}
+explicit. We use normalised representations ($q\ge1$).
+For $m\ge2$ a cover of size $m$ requires distinct centres and excludes the split exception, as proved below. Rotate and exchange links to write
+\[
+ L_x=F_0(P,Q),\quad L_y=F_1(D,E),\qquad
+ P\subseteq B,\quad Q,D\subseteq C,\quad E\subseteq A,
+\]
+where $A,B,C$ start at $V_0$ after rotation.
+\begin{lemma}\label{cover}
+For $m\ge2$, all covers $R$ of size $m$ are given by the following table.
+Rows may overlap.
+\[
+\begin{array}{ll}
+\toprule
+ R & \text{Condition}\\
+\midrule
+ B & Q=D=C\\
+ (A\setminus E)\cup D & Q\subseteq D,\quad |D|=|E|\\
+ P\cup(C\setminus Q)&D=C,\quad E=A,\quad |P|=|Q|\\
+\bottomrule
+\end{array}
+\]
+For $m=1$ each maximum link is a path. Equal paths require the middle
+vertex as a cover, and distinct paths allow either end of their common edge.
+\end{lemma}
+
+\begin{proof}
+Two links with the same centre $A$ share $AB$ and some edge of $[C]$.
+Indeed one can choose a pair meeting both nonempty $Z$-sets in~\eqref{family}.
+Covering $AB$ alone uses all $m$ vertices in $A$ or all in $B$.
+A split exception and a family link share a matching of size two in
+$AB$ and the edge in $C$. Two distinct split exceptions intersect in
+disjoint copies of $K_{2,2}$ and $K_{1,1}$ (compare their two cuts),
+and equal ones require three vertices as well. This justifies the reduction.
+
+For distinct centres the common pairs are
+\[
+ B(A\setminus E),\quad PQ,\quad (D\setminus Q)E,\quad
+ [C]\setminus\big([C\setminus Q]\cup[D]\big).
+\]
+The cover $B$ works exactly when $D\subseteq Q$ and the last set is empty,
+equivalently $Q=D=C$. In fact any point of $Q$ and a different point outside
+$D$ would give a surviving pair, and when $D\subsetneq Q$ one can use a
+point of $D$ and one of $Q\setminus D$.
+
+Otherwise $R$ contains $A\setminus E$. It cannot contain all of $E$,
+since $PQ$ needs a vertex. Hence it contains $D\setminus Q$ and either
+all of $Q$ or all of $P$. The remaining budget $|E|$ satisfies
+\[
+ |E|\ge |D\setminus Q|+\min(|Q|,|P|)=|D\cup Q|\ge |D|\ge |E|.
+\]
+This gives the second row if $Q$ is taken. Taking $P$ instead requires
+$|P|=|Q|$ and leaves $Q$ and $C\setminus D$ uncovered in $C$.
+Their cross pairs force $D=C$. This gives the last row, and direct
+substitution verifies all three.
+\end{proof}
+
+Thus all two-vertex maximisers come from the covers above for $j=2m$
+or from one application of Proposition~\ref{rule} for $j=2m+1$.
+In the latter case the deficits are $0$ and $1$.
+
+\section{Three vertices}\label{three}
+Put $\epsilon=\ind_{\{xyz\in H\}}$. Counting by the number of new vertices
+in each edge, the remaining assertion of Theorem~\ref{main} is
+\begin{equation}\label{target}
+ s_{xy}+s_{xz}+s_{yz}+\epsilon\le d_x+d_y+d_z+1 .
+\end{equation}
+If $\epsilon=1$, condition~\eqref{common} gives $\sum |S_{uv}|\le6m$,
+so $\sum s_{uv}\le0$. Equality requires all three deficits to vanish.
+Then~\eqref{cost} makes every excess nonpositive, hence each is zero.
+Conversely, when $\epsilon=1$, three links of size $M$ and three
+sets $S_{uv}$ of size $2m$ give equality.
+
+For $\epsilon=0$ put $\ell_{uv}=d_u+d_v-2s_{uv}+1$. This is nonnegative
+for $s_{uv}<0$ and also for $s_{uv}=k\ge0$, since
+\[
+ \bin{k+1}-(2k-1)=\frac{(k-1)(k-2)}2\ge0
+ \qquad(k\in\zz).
+\]
+Summing yields $2\sum s_{uv}\le2\sum d_u+3$.
+The left side is even, proving~\eqref{target}. Adding one vertex to each
+part gives three links of size $M$, three sets of size $2m$, and the
+new triple. This finishes the proof of Theorem~\ref{main}.
+
+\subsection{When the new triple is present}
+\begin{theorem}\label{present}
+Up to naming the three new vertices $x_i$, the following list gives all
+equality cases with $\epsilon=1$. Choose $1\le q\le m$ and $D_i\subseteq V_i$
+of size $q$ for each $i$. Use
+\begin{align}
+ L_{x_i}&=F_i(D_{i+1},D_{i+2}),\notag\\
+ V\setminus S_{x_i x_{i+1}}&=(V_i\setminus D_i)\cup D_{i+2}.\label{twisted}
+\end{align}
+For $q=m$ there is also the choice $V\setminus S_{x_i x_{i+1}}=V_{i+1}$
+for every $i$, giving the ordinary cyclic extension.
+The number for fixed old labels, ignoring permutations of the new ones, is
+$1+\sum_{q=1}^m\binom mq^3$.
+\end{theorem}
+
+\begin{proof}
+The three covers have size $m$ each and partition $V$ by~\eqref{common}.
+For $m=1$ two equal paths would force their middle vertex into one cover
+and leave no way to cover both other intersections disjointly. The three
+distinct paths give two cyclic choices of endpoints, as stated.
+
+For $m\ge2$, Lemma~\ref{cover} forces three distinct centres. Write
+$L_{x_i}=F_i(Y_i,Z_i)$, $p_i=|Y_i|$, $q_i=|Z_i|$, all normalised.
+Call $L_{x_i}$ ordinary when $q_i=m$.
+Suppose first that some cover is the entire following class, say
+$V\setminus S_{x_0 x_1}=B$. The first row forces $x_0$ ordinary and
+$Y_1=C$. The cover for $x_2 x_0$ must avoid $B$. Its three options in
+the table are $A$, $B$, and $Y_2\cup(B\setminus Z_2)$ when allowed.
+Avoiding $B$ forces $Z_2=B$ and the cover $A$ in every case. The remaining
+cover is $C$, so $x_1$ too is ordinary.
+
+Otherwise the last two rows applied to every successive pair give
+$Z_i\subseteq Y_{i+1}$ and $p_{i+1}=q_{i+1}$. Going round the cycle gives
+$q_i=q$ for every $i$, and $Z_i=Y_{i+1}$. If $q<m$ only the second row
+applies. If $q=m$ the last row would give the excluded following class.
+Thus we get~\eqref{twisted} with $D_i=Y_{i-1}$.
+Conversely its three sets of omitted vertices partition $V$ and satisfy
+the cover condition. Uniqueness of normalised links gives the count.
+\end{proof}
+
+\newpage
+\subsection{When the new triple is absent}\label{absent}
+Equality now means $\sum\ell_{uv}=1$. Two pairs have slack zero and
+the other has slack one. Name the common endpoint of the zero-slack
+pairs $x$. Each such pair is tight with excess $1$ or $2$.
+The following is therefore an exact recursive prescription.
+Generate two pairs $xy,xz$ by Proposition~\ref{rule} with these excesses,
+retaining those with the same $L_x$. If $d_y+d_z$ is even, choose any
+independent set of $L_y\cap L_z$ of size $2m+(d_y+d_z)/2$ for $S_{yz}$,
+discarding the choice of pairs if no such set exists. These instructions
+are sufficient by~\eqref{adm}--\eqref{common} and the slack sum.
+
+For clarity, the possible numbers before testing the graphs are shown below,
+up to permutation, with the names in each row chosen for ease of comparison.
+For the zero-slack naming take $a=s_{xy},b=s_{xz}\in\{1,2\}$ and
+$0\le d_x\le\min(2a-1,2b-1)$. Substitute
+$d_y=2a-1-d_x$, $d_z=2b-1-d_x$ and $s_{yz}=(d_y+d_z)/2$.
+Keeping integers with $\bin{s_{yz}+1}\le d_y+d_z$ gives the eight rows.
+\[
+\begin{array}{cc@{\qquad\qquad}cc}
+\toprule
+(s_{xy},s_{xz},s_{yz})&(d_x,d_y,d_z)&(s_{xy},s_{xz},s_{yz})&(d_x,d_y,d_z)\\
+\midrule
+(1,1,0)&(1,0,0)&(1,1,2)&(0,2,1)\\
+(2,2,0)&(3,0,0)&(1,2,2)&(1,1,2)\\
+(2,2,3)&(0,3,3)&(1,2,2)&(1,0,3)\\
+(1,1,1)&(1,1,0)&(2,2,2)&(2,2,1)\\
+\bottomrule
+\end{array}
+\]
+These are necessary numerical conditions. We do not know whether any
+row other than the first on the left is realised for some $m$.
+
+\head{A shared deficit.}
+Write $(A,B,C)=(V_0,V_1,V_2)$.
+Choose $b\in B$, put $U=B\setminus\{b\}$ and use
+\begin{align*}
+ L_x&=AB\cup UC\cup\{b\}U\cup[C],\\
+ L_y&=AC\cup AU\cup\{b\}C\cup[B],\\
+ L_z&=AC\cup BC\cup[A],\\
+ S_{xy}&=S_{xz}=A\cup\{b\}\cup C,\qquad S_{yz}=A\cup B .
+\end{align*}
+Here $L_y=F_2(A,U)$ and $L_z=F_1(C,A)$. The first link has no
+$AC$ pairs, $A$ is independent, and each vertex of $C$ sees just $U$
+in $B$, an independent set. The intersections in order $xy,xz,yz$ are
+$AU\cup\{b\}U$, $UC$ and $AC\cup\{b\}C$. Thus~\eqref{ind} holds.
+The first link has $m^2+m(m-1)+m-1+\bin m=M-1$ edges.
+The other two are maximum. This realises the first row even for $m=1$,
+when $L_y=L_z$.
+
+\section{Deleting edges of the core}\label{perturb}
+We now work on $V$ alone, allowing arbitrary changes to $T$. The
+link estimate still controls the cost of vertices incident with many
+deletions. Write $\mathcal M=T\setminus H$, $\mathcal B=H\setminus T$
+and $b=|\mathcal M|$.
+
+\begin{theorem}\label{pert}
+For every tetrahedron-free $H$ on $V$,
+\[
+ |\mathcal B|\le b+800\,b^{4/3}/m .
+\]
+In particular $\max(0,e(H)-e(T))=o(b)$ when $0<b=o(m^3)$.
+\end{theorem}
+
+This does not exclude a positive gain. The linear term in the bound for
+$|\mathcal B|$ cannot be decreased, as Appendix~\ref{orient} shows.
+
+\begin{lemma}\label{sampling}
+If an ordinary graph on $V$ has $D$ triangles supported on edges of $T$,
+then its number of edges is at most $5m^2/2+(7/2)\sqrt{Dm}$.
+\end{lemma}
+\begin{proof}
+Theorem~\ref{link} covers $D=0$, and $D\ge m^3$ is trivial. Otherwise
+draw $q=\lceil\sqrt{m^3/D}\rceil$ independent uniform samples with replacement
+from each part. Join positions whose sampled vertices are adjacent.
+If the original count is $e$, the expected count is at least
+$q^2e/m^2-3q/2$. Indeed cross edges scale by $q^2/m^2$ and internal
+edges by $q(q-1)/m^2$. The expected number of forbidden triangles is
+at most $Dq^3/m^3$, by counting placements of each triangle on positions.
+Repeated vertices cannot form a triangle. Delete at most one edge per
+such triangle and apply Theorem~\ref{link} at order $q$. Dropping its
+negative linear term gives
+\[
+ e/m^2\le5/2+3/(2q)+Dq/m^3
+ \le 5/2+(7/2)\sqrt{D/m^3}.\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{pert}]
+For $U\subseteq V$ set $\omega=3m-|U|$ and use subscripts $U$ for
+restrictions to $U$. Each missing edge in $\mathcal M_U$ contributes to a
+count $d(p)$ at all three pairs $p$ if transversal, and only at its
+within-class pair otherwise.
+For an added triple $f\in\mathcal B_U$ we have
+\begin{equation}\label{force}
+ \sum_{p\in[f]}d(p)\ge m-\omega .
+\end{equation}
+For $xyy'$ with $x\in V_i$, $y,y'\in V_{i+1}$, each $z\in U\cap V_{i+2}$
+forces one of $xyz,xy'z,yy'z$ to be missing. For an added triple within
+a class use $z$ in the next class. This proves~\eqref{force}.
+With $U=V$ each cross pair occurs in at most $m$ added triples and each
+within-class pair in at most $2m$. Summing gives $|\mathcal B|\le3b$,
+which suffices for $b=0$ or $t=b^{1/3}/m>1/4$.
+
+\head{Pairs on the remaining vertices.}
+Assume $0<t\le1/4$. Remove to $W$ the vertices incident with more than
+$tm^2$ missing edges and put $U=V\setminus W$. Thus
+$\omega=|W|\le3t^2m\le m/4$. Call a pair in $U$ heavy if $d(p)\ge m/4$,
+and write $P$ for the graph of heavy pairs. We have
+$|P|\le12b/m$ and $\max_v\deg_P(v)\le8tm$,
+since at most two contributions per incident missing edge involve a
+specified vertex. Let $D$ count the unused edges in $\mathcal M_U$,
+those contributing to no heavy pair. Then
+\begin{equation}\label{unused}
+ \sum_{p\in P}d(p)\le|\mathcal M_U|-D+8tm|P|.
+\end{equation}
+Indeed $h\ge1$ contributions cost at most $1+\bin h$, and pairs of
+incident heavy pairs number at most $\sum_v\bin{\deg_P(v)}\le8tm|P|$.
+
+Assign each $f\in\mathcal B_U$ to a pair maximising $d$ on $f$.
+By~\eqref{force} this pair is heavy. Separate assignments to within-class
+pairs whose third point is in the preceding class, calling these reverse.
+In all other assignments to a fixed pair $p$ the third points lie in
+a single class. For a cross pair it is the later of the two classes,
+and for an internal pair it is its own class.
+If there are $s$ such assignments, then
+\[
+ s(m-\omega-d(p))\le 2tm^2,\qquad s\le d(p)+\omega+8tm .
+\]
+For the first inequality sum~\eqref{force} over those assignments.
+At either endpoint of $p$, each incident missing edge contributes to
+at most one other pair in the sum. For a transversal the third points
+being summed over lie in a fixed class, and a nontransversal contributes
+only at its repeated class. For the second inequality use $s\le m$ and,
+if $s>d(p)$, divide by $s\ge m/4$.
+
+\newpage
+\head{Reverse assignments.}
+Fix a heavy pair $yy'$ and let $X$ be the $r$ third points in the
+preceding class assigned to it. Each $xx'\in[X]$ forces $xx'y$ or
+$xx'y'$ to be missing. If $xx'$ is not heavy this missing edge is
+unused, as it contributes only at $xx'$. At most $4tmr$ pairs of $X$
+are heavy. For $r>40tm+1$ this produces at least
+$\bin r-4tmr\ge16tmr$ distinct unused edges. Each can be used for at
+most $8tm$ choices of $yy'$, since its singleton in the later class
+is specified and has at most $8tm$ heavy neighbours. Thus the sum of
+these large $r$ is at most $D/2$. The others sum to at most
+$(40tm+1)|P|$. Using~\eqref{unused}, $\omega\le tm$ and $tm\ge1$ gives
+\begin{equation}\label{net}
+ |\mathcal B_U|-|\mathcal M_U|\le58tm|P|-D/2\le696tb-D/2 .
+\end{equation}
+
+\head{Restoring $W$.}
+In the link of $w\in W$ on $U$, delete the pairs of $P$ and restore
+the part sizes by isolated vertices. Every remaining forbidden triangle
+is an unused missing edge. Indeed its triple must be missing to avoid a
+tetrahedron through $w$, and it contains no heavy pair.
+Lemma~\ref{sampling} bounds the original link by
+$5m^2/2+(7/2)\sqrt{Dm}+|P|$. At most $3\omega^2m/2$ triples meet $W$
+twice or more. Each vertex of $T$ has degree $(5m^2-3m)/2$ and each
+pair codegree at most $2m$. Thus at least $\omega(5m^2-3m)/2-\omega^2m$
+old edges meet $W$, by subtracting pair overlaps. Together with~\eqref{net},
+\[
+ |\mathcal B|-b\le696tb-D/2+
+ \omega\big((7/2)\sqrt{Dm}+|P|+3m/2\big)+5\omega^2m/2 .
+\]
+Use $(7/2)\omega\sqrt{Dm}\le D/2+(49/8)\omega^2m$,
+$\omega m\le\omega^2m\le9tb$ and $\omega|P|\le36t^2b\le9tb$.
+The resulting coefficient of $tb$ is at most $696+9(49/8+4)+9<800$.
+\end{proof}
+
+
+\appendix
+\section{Balanced orientations}\label{orient}
+We give a finite comparison with the orientation construction. Let
+$\Gamma$ orient the complete tripartite graph on $V$, with no directed
+four-cycle between two parts. Let $F(\Gamma)$ retain the triples with no
+isolated vertex and no vertex of outdegree two within the triple.
+Between consecutive classes the forward neighbourhoods are nested by
+inclusion, since two incomparable ones give just such a four-cycle.
+
+\begin{proposition}\label{orientprop}
+$F(\Gamma)$ is tetrahedron-free and
+\[
+ e(T)-e(F(\Gamma))=\tfrac12\sum_v(d^+(v)-m)^2 .
+\]
+Write $\delta=\sum_v|d^+(v)-m|$. The minimum number $a$ of arc reversals
+needed to reach an orientation of this kind with all outdegrees $m$
+satisfies $\delta/2\le a\le7\delta/2$. Up to permutations within the
+three fixed parts, there are $2^m$ such regular orientations.
+\end{proposition}
+
+\begin{proof}
+In a tetrahedron of $F(\Gamma)$ the nonadjacent pairs form a matching, so there are
+at least four arcs. Each vertex sends at most one, leaving exactly a
+directed four-cycle on two classes. This was excluded. A missing triple
+is either within one class or has a unique vertex sending two arcs.
+Hence the missing count is $3\binom m3+\sum_v\bin{d^+(v)}$.
+Since $\sum_v d^+(v)=3m^2$, comparison with the cyclic orientation
+gives the identity. A single reversal changes $\delta$ by at most two.
+
+For $v\in V_i$, let $\alpha(v)$ count arcs sent to $V_{i+1}$ and
+$\beta(v)$ arcs received from $V_{i-1}$. Thus $\alpha-\beta=d^+-m$.
+Write $\delta_i=\sum_{v\in V_i}|\alpha(v)-\beta(v)|$. Sort the values
+of $\alpha$ in $V_i$ decreasingly to form the row lengths of a diagram
+$f_i$ in the $m$ by $m$ square. By nesting, the sorted values of $\beta$
+on $V_{i+1}$ give its transpose $f_i^*$. Use the symmetric difference
+distance $\|f-g\|$, equivalently the sum of absolute row differences.
+Matching sorted lengths minimises that sum by uncrossing inverted pairs, so
+$\|f_{i+1}-f_i^*\|\le\delta_{i+1}$.
+
+Transposition preserves distance. Going round the three classes gives
+$\|f_j-f_j^*\|\le\delta$. Set $h=f_j\cap f_j^*$, a symmetric diagram
+at distance at most $\delta/2$ from $f_j$. The distances of $f_{j+1}$
+and $f_{j+2}$ from $h$ are at most $\delta/2+\delta_{j+1}$ and
+$\delta/2+\delta_{j+1}+\delta_{j+2}$. Averaging over $j$ gives some $h$
+with $\sum_i\|f_i-h\|\le5\delta/2$.
+
+Rank each class by decreasing $\alpha$, breaking ties arbitrarily.
+Send a forward arc precisely when the two ranks form a cell of $h$.
+Symmetry gives outdegree $m$ everywhere. For each $v$, its old and new
+incoming neighbourhoods from the preceding class are initial segments
+in the same ranking, of lengths $\beta(v)$ and the row length of $h$
+at its rank. Comparing both lengths to $\alpha(v)$ bounds the number
+of reversals by $\delta+5\delta/2$.
+
+For $\delta=0$ the orientation already has this form and its sorted rows
+recover $h$. A symmetric diagram in a square of positive side has either
+a full first row or an empty last row, exclusively. Deleting that row
+and the matching column gives a smaller symmetric diagram, and either
+operation can be reversed uniquely. Thus there are $2^m$ choices.
+\end{proof}
+
+This recursion also gives a threshold description of the Kostochka
+type. Take real weights $w_s$ on the ranks, with $(s,t)$ a cell exactly
+when $w_s+w_t<0$. Assign weights inductively to the smaller diagram,
+then give the removed rank a nonzero weight of larger absolute value,
+negative for a full row and positive for an empty one.
+
+For example, the links in~\eqref{twisted} arise by placing $x_i$ in
+$V_i$, sending its arcs to $D_{i+1}\cup(V_{i+2}\setminus D_{i+2})$
+among old vertices, and orienting $x_{i+1}\to x_i$. The old vertices completing $x_i x_{i+1}$ are precisely those in
+$D_i\cup V_{i+1}\cup(V_{i+2}\setminus D_{i+2})$, by inspection of the three
+possible classes. The forward row
+lengths in each enlarged part are $m+1$ on $D_i$, $m$ on its old
+complement and $q$ at $x_i$. These rows form a symmetric diagram.
+The count in Proposition~\ref{orientprop} concerns orientations,
+with the parts fixed.
+
+To see sharpness of the linear term in Theorem~\ref{pert}, reverse
+the three arcs among one chosen vertex per class in the cyclic orientation.
+The rows stay nested and every outdegree stays $m$. For $m\ge2$ a
+transversal with exactly two chosen points loses its cyclic orientation
+and hence its edge. Only triples containing a reversed pair can change,
+so $0<b\le3(3m-2)$ and $|\mathcal B|=b$.
+
+\section{A four-set identity}\label{variance}
+For any tetrahedron-free $3$-graph on $n\ge4$ vertices let $p$ be its
+edge density, $q_j$ the proportion of four-sets with $j$ edges, and
+$\sigma^2$ the population variance of the unnormalised pair codegrees.
+Then
+\[
+ q_1+q_2+\frac{6\sigma^2}{(n-2)(n-3)}
+ =4p+\frac{6p}{n-3}-\frac{6p^2(n-2)}{n-3}.
+\]
+Indeed $4p=q_1+2q_2+3q_3$. Each pair of edges sharing a pair determines
+one four-set, so $(q_2+3q_3)\binom n4=\sum_{uv}\bin{d(uv)}$, summing over
+unordered pairs. Substitute mean codegree $p(n-2)$ and subtract.
+At a fixed extremal extension count this relates the variation in
+codegrees to the two induced statistics without assuming $q_1=0$.
+
+\newpage
+\section{Provenance and checks}\label{record}
+Mack Grenfell contributed the research direction and supplied the
+working material. Earlier Claude Opus 5.6 reports developed the grouping
+argument, the equality analysis, the two-vertex deletion method, the
+three-vertex rounding argument and the orientation and variance calculations.
+The supplied working notes sharpened the integer link bound and developed
+the perturbation estimate. OpenAI Codex prepared this text, reworked the
+proofs, derived the cover and recursive equality descriptions and
+Theorem~\ref{present}, and wrote the accompanying checks. This is
+AI-assisted work without a claim of human verification or peer review.
+
+The Lean file checks integer inequalities and their equality implications,
+conditional on the graph estimates. For $m\le2$ the Python tests enumerate all admissible
+links and optimise over their intersections. At $m=3$ they branch on
+forbidden triangles to enumerate maximum links. To find equality with
+$xyz$ absent at this order they use the two tight pairs as a search
+reduction. The table fixes the old labels and ignores permutations of
+the new vertices.
+\[
+\begin{array}{@{}lrrr@{}}
+\toprule
+ m&1&2&3\\
+\midrule
+ \text{Maximum links}&3&25&93\\
+ \text{Three new vertices, }xyz\in H&2&10&56\\
+ \text{Three new vertices, }xyz\notin H&3&6&9\\
+\bottomrule
+\end{array}
+\]
+At these orders every equality case without $xyz$ is given by the shared
+deficit example in Section~\ref{absent}, up to rotation and new labels. No proof in the paper depends on these enumerations.
+
+The comparisons in Section~\ref{setup} are limited to the formulations
+and constructions indicated. The references below give context for the construction and related extremal questions. No theorem in the proofs is imported from them, and
+no claim of priority or of a complete literature survey is made.
+
+\begin{thebibliography}{9}\small
+\bibitem{Turan} P. Turán, \emph{Egy gráfelméleti szélsőértékfeladatról},
+Matematikai és Fizikai Lapok \textbf{48} (1941).
+\bibitem{Brown} W. G. Brown, \emph{On an open problem of Paul Turán
+concerning 3-graphs}, in Studies in Pure Mathematics (1983), 91--93.
+\bibitem{Kostochka} A. V. Kostochka, \emph{A class of constructions for
+Turán's $(3,4)$-problem}, Combinatorica \textbf{2} (1982), 187--192.
+\bibitem{FDF} D. G. Fon-der-Flaass, \emph{A method for constructing
+$(3,4)$-graphs}, Mathematical Notes \textbf{44} (1988), 781--783.
+\bibitem{RazF} A. A. Razborov, \emph{On the Fon-der-Flaass interpretation
+of extremal examples for Turán's $(3,4)$-problem}, arXiv:1008.4707.
+\bibitem{Raz} A. A. Razborov, \emph{On 3-hypergraphs with forbidden
+4-vertex configurations}, SIAM Journal on Discrete Mathematics
+\textbf{24} (2010).
+\bibitem{Pik} O. Pikhurko, \emph{The minimum size of 3-graphs without
+a 4-set spanning no or exactly three edges}, European Journal of
+Combinatorics \textbf{32} (2011).
+\end{thebibliography}
+\end{document}

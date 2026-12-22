@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: >-
+  Cite the manuscript dated 22 December 2026. Mack Grenfell is the named
+  contributor. Claude Opus 5.6 and OpenAI Codex contributed mathematical
+  work. Codex drafted the text and wrote the checks. Lean covers selected
+  arithmetic only. No human verification, peer review or priority is claimed.
+title: "Extending the cyclic construction in Turán's tetrahedron problem"
+authors:
+  - family-names: Grenfell
+    given-names: Mack
+    orcid: "https://orcid.org/0009-0009-6690-5121"
+type: software
+version: "1"
+abstract: >-
+  Paper and reproducibility files for exact extensions by at most three
+  vertices over a fixed balanced cyclic triple system. The checks use
+  Lean for arithmetic and Python for finite enumerations.
+preferred-citation:
+  type: unpublished
+  title: "Extending the cyclic construction in Turán's tetrahedron problem"
+  authors:
+    - family-names: Grenfell
+      given-names: Mack
+  year: 2026
+  month: 12
+  notes: >-
+    Manuscript dated 22 December 2026. Mack Grenfell, contributor.
+    AI-assisted mathematics and writing using Claude Opus 5.6 and OpenAI
+    Codex. Partial Lean arithmetic verification and finite Python checks.
+    No human verification, peer review or priority is claimed.
+
+repository-code: "https://github.com/macklpgr/turan-extensions"
+url: "https://github.com/macklpgr/turan-extensions/releases/tag/v1"
